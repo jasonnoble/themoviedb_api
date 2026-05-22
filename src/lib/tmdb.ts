@@ -11,13 +11,15 @@ export type MovieSummary = {
   vote_count: number;
 };
 
-export type TrendingResponse = {
+export type PagedResponse<T> = {
   page: number;
-  results: MovieSummary[];
+  results: T[];
   total_pages: number;
   total_results: number;
 };
-export async function getTrendingMovies(): Promise<TrendingResponse> {
+export async function getTrendingMovies(): Promise<
+  PagedResponse<MovieSummary>
+> {
   const tmdbApiToken = process.env.TMDB_READ_ACCESS_TOKEN;
   if (!tmdbApiToken) {
     throw new Error("TMDB_READ_ACCESS_TOKEN is not set");
@@ -30,6 +32,27 @@ export async function getTrendingMovies(): Promise<TrendingResponse> {
       `Failed to fetch trending movies. ${res.status}: ${res.statusText}`,
     );
   }
-  const data = (await res.json()) as TrendingResponse;
+  const data = (await res.json()) as PagedResponse<MovieSummary>;
+  return data;
+}
+
+export async function searchMovies(
+  query: string,
+): Promise<PagedResponse<MovieSummary>> {
+  const url = new URL("https://api.themoviedb.org/3/search/movie");
+  url.searchParams.set("query", query);
+  const tmdbApiToken = process.env.TMDB_READ_ACCESS_TOKEN;
+  if (!tmdbApiToken) {
+    throw new Error("TMDB_READ_ACCESS_TOKEN is not set");
+  }
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${tmdbApiToken}` },
+  });
+  if (!res.ok) {
+    throw new Error(
+      `Failed to search movies. ${res.status}: ${res.statusText}`,
+    );
+  }
+  const data = (await res.json()) as PagedResponse<MovieSummary>;
   return data;
 }

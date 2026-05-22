@@ -2,7 +2,13 @@ import type { MovieSummary } from "@/lib/tmdb";
 import Image from "next/image";
 import { posterUrl } from "@/lib/tmdb-image";
 
-export default function MovieCard({ movie }: { movie: MovieSummary }) {
+export default function MovieCard({
+  movie,
+  priority = false,
+}: {
+  movie: MovieSummary;
+  priority?: boolean;
+}) {
   const poster = posterUrl(movie.poster_path, "w342");
   return (
     <div className="rounded-lg overflow-hidden bg-white/5 ring-1 ring-white/10 flex flex-col">
@@ -11,7 +17,9 @@ export default function MovieCard({ movie }: { movie: MovieSummary }) {
           <Image
             src={poster}
             alt={`${movie.title} poster`}
+            priority={priority}
             fill
+            sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 220px"
             className="object-cover"
           />
         ) : (
